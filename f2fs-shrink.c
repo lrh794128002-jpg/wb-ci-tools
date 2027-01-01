@@ -77,10 +77,11 @@ static uint64_t super_blocks(int fd)
     const unsigned char *s = copies[0] + 1024;
     const unsigned char *t = copies[1] + 1024;
     /* shortcut: single-device, one segment per section; review other layouts before extending. */
-    if ((memcmp(s, t, 1920) || memcmp(s + 1924, t + 1924, 3072 - 1924)) || le32(s) != F2FS_MAGIC || le32(s + 16) != 12 ||
-        le32(s + 20) != 9 || le32(s + 24) != 1 ||
+    if (le32(s) != F2FS_MAGIC || le32(t) != F2FS_MAGIC || le32(s + 16) != 12 || le32(t + 16) != 12 ||
+        le32(s + 20) != 9 || le32(t + 20) != 9 || le32(s + 24) != 1 || le32(t + 24) != 1 ||
+        le32(s + 8) != le32(t + 8) || le32(s + 12) != le32(t + 12) ||
         le32(s + 8) + le32(s + 12) != 12 ||
-        le32(s + 8) < 9 || le32(s + 8) > 12)
+        le32(s + 8) < 9 || le32(s + 8) > 12 || le64(s + 36) != le64(t + 36))
         fail("unsupported F2FS geometry or disagreeing superblocks");
     /* devs[0].path begins at byte 2201 in the packed F2FS superblock. */
     if (s[2201] || (le32(s + 2180) & 2))
